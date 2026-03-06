@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unmute English – Calendario Semanal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lavanda:#C8B8E8; --lavanda-light:#EDE6F7; --lavanda-dark:#9B85CC;
+    --menta:#B2DEC9; --menta-light:#E2F4EB; --menta-dark:#6BB897;
+    --rosa:#E8C4C4; --rosa-light:#F8EDEE; --rosa-dark:#CC8C8C;
+    --crema:#FDF6EE; --nude:#F2E9DF; --carbon:#2E2A26;
+    --gris:#8A8075; --gris-claro:#D8D2CA; --sombra:rgba(46,42,38,.08);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  @media print {
+    body { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .no-print { display:none; }
+    @page { size:A4 landscape; margin:10mm; }
+  }
+  body { background:var(--nude); font-family:'DM Sans',sans-serif; color:var(--carbon); min-height:100vh; padding:24px; }
+  .card { background:var(--crema); border-radius:24px; max-width:1180px; margin:0 auto; box-shadow:0 8px 40px var(--sombra),0 2px 8px var(--sombra); overflow:hidden; }
+  .header { background:linear-gradient(135deg,#2E2A26 0%,#4A433C 100%); padding:28px 40px 24px; display:flex; align-items:center; justify-content:space-between; position:relative; overflow:hidden; }
+  .header::before { content:''; position:absolute; right:-60px; top:-60px; width:220px; height:220px; border-radius:50%; background:rgba(200,184,232,.12); }
+  .header::after { content:''; position:absolute; right:60px; bottom:-80px; width:160px; height:160px; border-radius:50%; background:rgba(178,222,201,.10); }
+  .brand { position:relative; z-index:1; }
+  .brand-label { font-size:10px; font-weight:500; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,.5); margin-bottom:4px; }
+  .brand-name { font-family:'Playfair Display',serif; font-size:32px; font-weight:700; color:#fff; line-height:1; }
+  .brand-name span { color:var(--lavanda); font-style:italic; }
+  .brand-sub { font-size:12px; color:rgba(255,255,255,.45); margin-top:6px; letter-spacing:1px; }
+  .header-right { position:relative; z-index:1; text-align:right; }
+  .header-title { font-family:'Playfair Display',serif; font-size:15px; font-style:italic; color:rgba(255,255,255,.7); }
+  .header-week { font-size:11px; color:rgba(255,255,255,.4); letter-spacing:1.5px; text-transform:uppercase; margin-top:3px; }
+  .legend { display:flex; gap:20px; padding:14px 40px; background:var(--nude); border-bottom:1px solid var(--gris-claro); flex-wrap:wrap; align-items:center; }
+  .legend-item { display:flex; align-items:center; gap:7px; font-size:11px; color:var(--gris); font-weight:500; }
+  .dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+  .grid-wrap { padding:24px 32px 28px; overflow-x:auto; }
+  .daygrid { display:grid; grid-template-columns:56px repeat(6,1fr); gap:0 6px; }
+  .dh { padding:10px 8px 8px; text-align:center; font-family:'Playfair Display',serif; font-size:13px; font-weight:700; color:var(--carbon); background:var(--nude); border-bottom:2px solid var(--gris-claro); border-radius:10px 10px 0 0; }
+  .dh .de { font-size:15px; display:block; margin-bottom:2px; }
+  .day-col { display:flex; flex-direction:column; gap:5px; padding:8px 0; }
+  .ev { border-radius:10px; padding:9px 28px 9px 13px; font-size:11px; line-height:1.45; position:relative; overflow:hidden; flex-shrink:0; }
+  .ev::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; border-radius:10px 0 0 10px; opacity:.6; }
+  .ev .b-time { font-size:9.5px; font-weight:500; opacity:.65; letter-spacing:.4px; margin-bottom:3px; }
+  .ev .b-title { font-weight:600; font-size:11.5px; line-height:1.3; }
+  .ev .b-sub { font-size:10px; opacity:.7; margin-top:2px; }
+  .ev .b-emoji { position:absolute; right:7px; top:7px; font-size:14px; opacity:.6; }
+  .ev.lavanda   { background:var(--lavanda-light); } .ev.lavanda::before   { background:var(--lavanda-dark); }
+  .ev.lavanda-v { background:#EEE8F8; }              .ev.lavanda-v::before { background:#7B6BBF; }
+  .ev.menta     { background:var(--menta-light); }   .ev.menta::before     { background:var(--menta-dark); }
+  .ev.rosa      { background:var(--rosa-light); }    .ev.rosa::before      { background:var(--rosa-dark); }
+  .ev.tent      { background:#FFF6E8; border:1px dashed #D4A868; } .ev.tent::before { background:#D4A868; }
+  .footer { padding:14px 40px 18px; border-top:1px solid var(--gris-claro); display:flex; justify-content:space-between; align-items:center; background:var(--nude); }
+  .footer-note { font-size:10.5px; color:var(--gris); font-style:italic; }
+  .footer-brand { font-family:'Playfair Display',serif; font-size:13px; color:var(--gris); }
+  .footer-brand span { color:var(--lavanda-dark); font-style:italic; }
+  .print-btn { position:fixed; bottom:28px; right:28px; background:var(--carbon); color:#fff; border:none; border-radius:50px; padding:12px 24px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; letter-spacing:.5px; cursor:pointer; box-shadow:0 4px 20px rgba(0,0,0,.25); transition:background .2s,transform .15s; z-index:100; }
+  .print-btn:hover { background:#4A433C; transform:translateY(-2px); }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div class="header">
+    <div class="brand">
+      <div class="brand-label">Academia de Inglés</div>
+      <div class="brand-name">Unmute <span>English</span></div>
+      <div class="brand-sub">🇬🇧 &nbsp; Where every voice finds its words</div>
+    </div>
+    <div class="header-right">
+      <div class="header-title">Calendario Semanal</div>
+      <div class="header-week">Horario 2025 · Lunes → Sábado</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="dot" style="background:#9B85CC"></div> Cambridge Presencial</div>
+    <div class="legend-item"><div class="dot" style="background:#7B6BBF"></div> Cambridge Virtual 💻</div>
+    <div class="legend-item"><div class="dot" style="background:#6BB897"></div> Escuela del Estado</div>
+    <div class="legend-item"><div class="dot" style="background:#CC8C8C"></div> Unmute English – Alumnos 📚</div>
+    <div class="legend-item"><div class="dot" style="background:#D4A868"></div> Tentativo</div>
+  </div>
+
+  <div class="grid-wrap">
+  <div class="daygrid">
+
+    <!-- Headers -->
+    <div></div>
+    <div class="dh"><span class="de">🌿</span>Lunes</div>
+    <div class="dh"><span class="de">✨</span>Martes</div>
+    <div class="dh"><span class="de">📖</span>Miércoles</div>
+    <div class="dh"><span class="de">🌸</span>Jueves</div>
+    <div class="dh"><span class="de">💻</span>Viernes</div>
+    <div class="dh"><span class="de">🇬🇧</span>Sábado</div>
+
+    <!-- Times decorative -->
+    <div style="font-size:10px;color:var(--gris);text-align:right;padding-right:8px;padding-top:14px;display:flex;flex-direction:column;gap:0;">
+      <div style="margin-bottom:6px">07:10</div>
+      <div style="margin-bottom:50px;opacity:.3">↓</div>
+      <div style="margin-bottom:6px">09:00</div>
+      <div style="margin-bottom:28px;opacity:.3">↓</div>
+      <div style="margin-bottom:6px">10:00</div>
+      <div style="margin-bottom:28px;opacity:.3">↓</div>
+      <div style="margin-bottom:6px">11:10</div>
+      <div style="margin-bottom:28px;opacity:.3">↓</div>
+      <div style="margin-bottom:6px">12:00</div>
+      <div style="margin-bottom:48px;opacity:.3">↓</div>
+      <div style="margin-bottom:6px">17:00</div>
+      <div style="margin-bottom:28px;opacity:.3">↓</div>
+      <div style="margin-bottom:6px">18:00</div>
+      <div style="margin-bottom:28px;opacity:.3">↓</div>
+      <div style="margin-bottom:6px">19:30</div>
+      <div style="opacity:.3">↓</div>
+    </div>
+
+    <!-- LUNES -->
+    <div class="day-col">
+      <div class="ev lavanda-v">
+        <div class="b-emoji">💻</div>
+        <div class="b-time">09:30 – 10:30</div>
+        <div class="b-title">Adults 2nd Year</div>
+        <div class="b-sub">Cambridge Virtual</div>
+      </div>
+      <div class="ev rosa">
+        <div class="b-emoji">📚</div>
+        <div class="b-time">11:10 – 12:00</div>
+        <div class="b-title">Josué</div>
+        <div class="b-sub">Unmute English</div>
+      </div>
+    </div>
+
+    <!-- MARTES -->
+    <div class="day-col">
+      <div class="ev rosa">
+        <div class="b-emoji">📚</div>
+        <div class="b-time">10:00 – 10:50</div>
+        <div class="b-title">Gabriela</div>
+        <div class="b-sub">Unmute English</div>
+      </div>
+      <div class="ev rosa">
+        <div class="b-emoji">📚</div>
+        <div class="b-time">17:00 – 17:50</div>
+        <div class="b-title">Felicitas</div>
+        <div class="b-sub">Unmute English</div>
+      </div>
+      <div class="ev rosa">
+        <div class="b-emoji">📚</div>
+        <div class="b-time">18:00 – 18:50</div>
+        <div class="b-title">María Jesús</div>
+        <div class="b-sub">Unmute English</div>
+      </div>
+    </div>
+
+    <!-- MIÉRCOLES -->
+    <div class="day-col">
+
+      <div class="ev lavanda">
+        <div class="b-emoji">🎓</div>
+        <div class="b-time">19:30 – 21:30</div>
+        <div class="b-title">Adults 4</div>
+        <div class="b-sub">Cambridge Presencial</div>
+      </div>
+    </div>
+
+    <!-- JUEVES -->
+    <div class="day-col">
+      <div class="ev menta">
+        <div class="b-emoji">🏫</div>
+        <div class="b-time">07:10 – 09:10</div>
+        <div class="b-title">2D · Escuela del Estado</div>
+        <div class="b-sub">Presencial</div>
+      </div>
+      <div class="ev lavanda-v">
+        <div class="b-emoji">💻</div>
+        <div class="b-time">10:00 – 11:00</div>
+        <div class="b-title">Adults 2nd Year</div>
+        <div class="b-sub">Cambridge Virtual</div>
+      </div>
+      <div class="ev rosa">
+        <div class="b-emoji">📚</div>
+        <div class="b-time">11:10 – 12:00</div>
+        <div class="b-title">Josué</div>
+        <div class="b-sub">Unmute English</div>
+      </div>
+      <div class="ev rosa">
+        <div class="b-emoji">📚</div>
+        <div class="b-time">17:00 – 17:50</div>
+        <div class="b-title">Felicitas</div>
+        <div class="b-sub">Unmute English</div>
+      </div>
+      <div class="ev rosa">
+        <div class="b-emoji">📚</div>
+        <div class="b-time">18:00 – 18:50</div>
+        <div class="b-title">María Jesús</div>
+        <div class="b-sub">Unmute English</div>
+      </div>
+    </div>
+
+    <!-- VIERNES -->
+    <div class="day-col">
+      <div class="ev rosa">
+        <div class="b-emoji">📚</div>
+        <div class="b-time">10:00 – 10:50</div>
+        <div class="b-title">Gabriela</div>
+        <div class="b-sub">Unmute English</div>
+      </div>
+      <div class="ev lavanda-v">
+        <div class="b-emoji">💻</div>
+        <div class="b-time">11:30 – 12:30</div>
+        <div class="b-title">Adults 2nd Year</div>
+        <div class="b-sub">Cambridge Virtual</div>
+      </div>
+      <div class="ev tent">
+        <div class="b-emoji">⏳</div>
+        <div class="b-time">10:00 – 11:00 (tentativo)</div>
+        <div class="b-title">Melina</div>
+        <div class="b-sub">Unmute English</div>
+      </div>
+      <div class="ev lavanda-v">
+        <div class="b-emoji">💻</div>
+        <div class="b-time">19:30 – 21:30</div>
+        <div class="b-title">Adults 4 (Intensivo)</div>
+        <div class="b-sub">Cambridge Virtual</div>
+      </div>
+    </div>
+
+    <!-- SÁBADO -->
+    <div class="day-col">
+      <div class="ev lavanda">
+        <div class="b-emoji">🧒</div>
+        <div class="b-time">09:00 – 11:00</div>
+        <div class="b-title">Kinder</div>
+        <div class="b-sub">Cambridge Presencial</div>
+      </div>
+      <div class="ev lavanda">
+        <div class="b-emoji">🌟</div>
+        <div class="b-time">11:00 – 13:00</div>
+        <div class="b-title">Immersion Saturday</div>
+        <div class="b-sub">Cambridge Presencial</div>
+      </div>
+    </div>
+
+  </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-note">* Clases Unmute English: 50 min · Bloques Cambridge: según programa · Estado: horario institucional</div>
+    <div class="footer-brand">Unmute <span>English</span> &nbsp;🇬🇧</div>
+  </div>
+
+</div>
+<button class="print-btn no-print" onclick="window.print()">🖨️ &nbsp;Imprimir</button>
+</body>
+</html>
